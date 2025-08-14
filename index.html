@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice Roller - Roll 10 Dice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .dice-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+        }
+
+        .die {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .die:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .die.rolling {
+            animation: roll 0.6s ease-in-out;
+        }
+
+        @keyframes roll {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(0.9); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .sum-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+
+        .roll-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            margin: 10px;
+        }
+
+        .roll-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .roll-button:active {
+            transform: translateY(0);
+        }
+
+        .roll-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .stats h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stats p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .dice-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            
+            .die {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2em;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Dice Roller 🎲</h1>
+        <p style="color: #666; margin-bottom: 20px;">Roll 10 dice and see the sum!</p>
+        
+        <div class="dice-container" id="diceContainer">
+            <!-- Dice will be generated here -->
+        </div>
+        
+        <div class="sum-display" id="sumDisplay">
+            Sum: 0
+        </div>
+        
+        <button class="roll-button" id="rollButton" onclick="rollDice()">
+            🎲 Roll Dice! 🎲
+        </button>
+        
+        <div class="stats">
+            <h3>Statistics</h3>
+            <p>Total Rolls: <span id="totalRolls">0</span></p>
+            <p>Average Sum: <span id="averageSum">0</span></p>
+            <p>Highest Sum: <span id="highestSum">0</span></p>
+            <p>Lowest Sum: <span id="lowestSum">0</span></p>
+        </div>
+    </div>
+
+    <script>
+        let totalRolls = 0;
+        let totalSum = 0;
+        let highestSum = 0;
+        let lowestSum = 60; // Maximum possible sum with 10 dice
+        
+        // Initialize dice
+        const diceContainer = document.getElementById('diceContainer');
+        const dice = [];
+        
+        for (let i = 0; i < 10; i++) {
+            const die = document.createElement('div');
+            die.className = 'die';
+            die.textContent = '1';
+            diceContainer.appendChild(die);
+            dice.push(die);
+        }
+        
+        function rollDice() {
+            const rollButton = document.getElementById('rollButton');
+            rollButton.disabled = true;
+            rollButton.textContent = 'Rolling...';
+            
+            // Add rolling animation to all dice
+            dice.forEach(die => {
+                die.classList.add('rolling');
+            });
+            
+            // Roll the dice after animation
+            setTimeout(() => {
+                let sum = 0;
+                
+                dice.forEach(die => {
+                    const value = Math.floor(Math.random() * 6) + 1;
+                    die.textContent = value;
+                    die.classList.remove('rolling');
+                    sum += value;
+                });
+                
+                // Update sum display
+                const sumDisplay = document.getElementById('sumDisplay');
+                sumDisplay.textContent = `Sum: ${sum}`;
+                
+                // Update statistics
+                totalRolls++;
+                totalSum += sum;
+                highestSum = Math.max(highestSum, sum);
+                lowestSum = Math.min(lowestSum, sum);
+                
+                document.getElementById('totalRolls').textContent = totalRolls;
+                document.getElementById('averageSum').textContent = (totalSum / totalRolls).toFixed(1);
+                document.getElementById('highestSum').textContent = highestSum;
+                document.getElementById('lowestSum').textContent = lowestSum;
+                
+                // Re-enable button
+                rollButton.disabled = false;
+                rollButton.textContent = '🎲 Roll Dice! 🎲';
+                
+                // Add celebration effect for high sums
+                if (sum >= 50) {
+                    sumDisplay.style.animation = 'roll 0.5s ease-in-out';
+                    setTimeout(() => {
+                        sumDisplay.style.animation = '';
+                    }, 500);
+                }
+            }, 600);
+        }
+        
+        // Allow rolling with spacebar
+        document.addEventListener('keydown', (event) => {
+            if (event.code === 'Space' && !event.target.matches('button')) {
+                event.preventDefault();
+                if (!document.getElementById('rollButton').disabled) {
+                    rollDice();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
